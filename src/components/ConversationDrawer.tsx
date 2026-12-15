@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {ArrowUpRight,Volume2,VolumeX,Mic,Square} from 'lucide-react';
-import {proclamation,questions,reply,lensLabels,type ConversationContext,type Focus,type Mode,type Tone} from '../lib/conversation';
+import {proclamation,questions,reply,type ConversationContext,type Focus,type Tone} from '../lib/conversation';
 import type {Profile,EvidenceLink} from '../lib/profile';
 import type {SpeechControls} from '../lib/useSpeech';
 import type {useCouncilMic} from '../lib/useCouncilMic';
@@ -13,8 +13,8 @@ import {createCouncilReveal,shouldWelcome,welcomeLine} from '../lib/councilRevea
 import DecreeSheet from './DecreeSheet';
 import './drawer.css';
 type Turn={id:number;question:string;answer:string;artifactId?:string;sources?:EvidenceLink[]};
-type Props={open:boolean;onClose:()=>void;mode:Mode;tone:Tone;focus:Focus;profile:Profile;speech:SpeechControls;onUnlock:(id:string)=>void;onArtifact:(id:string)=>void;request:{serial:number;artifactId:string}|null;summonRequest:{serial:number;text:string;submit:boolean}|null;mic:ReturnType<typeof useCouncilMic>};
-export default function ConversationDrawer({open,onClose,mode,tone,focus,profile,speech,onUnlock,onArtifact,request,summonRequest,mic}:Props){
+type Props={open:boolean;onClose:()=>void;tone:Tone;focus:Focus;profile:Profile;speech:SpeechControls;onUnlock:(id:string)=>void;onArtifact:(id:string)=>void;request:{serial:number;artifactId:string}|null;summonRequest:{serial:number;text:string;submit:boolean}|null;mic:ReturnType<typeof useCouncilMic>};
+export default function ConversationDrawer({open,onClose,tone,focus,profile,speech,onUnlock,onArtifact,request,summonRequest,mic}:Props){
  const revealData=useMemo(()=>[...profile.career.flatMap(entry=>entry.outcome.match(/6s to 0\.9s|1,000\+ orders\/day/gi)||[]),...profile.projects.map(p=>p.metric)].map(metric=>metric.replace(' to ',' → ').toUpperCase()),[profile]);
  const main=useRef<HTMLDivElement>(null);
  const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLTextAreaElement>(null),priorFocus=useRef<HTMLElement|null>(null);
@@ -37,7 +37,7 @@ export default function ConversationDrawer({open,onClose,mode,tone,focus,profile
   const text=question.trim().slice(0,2000);if(!currentOpen.current||!text)return;
   asked.current=true;
   speech.stop();
-  const answer=reply(text,mode,tone,profile,context.current);context.current=answer.context;
+  const answer=reply(text,'Curious',tone,profile,context.current);context.current=answer.context;
   const id=nextId.current++;
   if(answer.unlockId){onUnlock(answer.unlockId);setDecrees(current=>current.includes(answer.unlockId!)?current:[...current,answer.unlockId!]);}
   setTurns(current=>[...current,{id,question:text,answer:answer.text,artifactId:answer.artifactId,sources:answer.sources}]);
@@ -99,15 +99,15 @@ export default function ConversationDrawer({open,onClose,mode,tone,focus,profile
  },[open]);
  function submit(event:FormEvent){event.preventDefault();send(draft);}
  async function copy(){try{if(!navigator.clipboard?.writeText)throw new Error('unavailable');await navigator.clipboard.writeText(summary);setCopyNotice('Session summary copied.');}catch{setCopyNotice('Select the note below and copy it.');}}
- const display=last?(active?speech.caption||last.answer:last.answer):proclamation(tone,focus,profile,mode);
+ const display=last?(active?speech.caption||last.answer:last.answer):proclamation(tone,focus,profile);
  return <dialog ref={dialog} data-lenis-prevent data-revealing={reveal?'true':undefined} className={`council-hud ${decree?'has-decree':''}`} aria-labelledby="council-title" onCancel={event=>{event.preventDefault();onClose();}}>
  {reveal&&<CouncilReveal startedAt={reveal.startedAt} originY={reveal.originY} metrics={revealData}/>}
- <div className="council-shell"><header className="council-header"><div><p className="council-mono">HERALD / COUNCIL IN SESSION</p><h2 id="council-title">An audience with {profile.name}.</h2></div><div className="council-header-right"><span className="council-mono">{lensLabels[mode].toUpperCase()} · {tone.toUpperCase()}</span><button className="council-text-action" onClick={onClose}>Dismiss <span>ESC ↗</span></button></div></header>
+ <div className="council-shell"><header className="council-header"><div><p className="council-mono">HERALD / COUNCIL IN SESSION</p><h2 id="council-title">A conversation with {profile.name}.</h2></div><div className="council-header-right"><span className="council-mono">ONE CONVERSATION · VOICE + TEXT</span><button className="council-text-action" onClick={onClose}>Dismiss <span>ESC ↗</span></button></div></header>
  <div className="council-body"><div className="council-main" ref={main}><div className="council-orbit-stage"><>{open&&<CouncilAstrolabe speaking={speech.speaking} artifactId={last?.artifactId} projects={profile.projects} assembleFrom={reveal?.startedAt}/>}</><div className="council-orbit-caption council-mono"><span>NEURAL GYROSCOPE / FIG. 01</span><span>{mic.listening?'LISTENING':active?'VOICE RESONANCE ACTIVE':'AWAITING YOUR CURIOSITY'}</span></div></div>
  <section className="council-proclamation" aria-label="Herald proclamation"><p className="council-question">{last?`You asked — ${last.question}`:'Your question opens the conversation.'}</p><p className={`council-answer ${!last?'is-introduction':''}`} aria-live="polite">{display}</p><div className={`council-wave ${active?'is-speaking':''}`} aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{height:`${8+Math.abs(Math.sin(i*1.53)*Math.cos(i*.21))*28}px`,animationDelay:`${i*-.083}s`}}/>)}</div>
  {last&&<div className="council-evidence"><button className="council-text-action" onClick={()=>active?speech.stop():speech.speak(last.answer,{key:`council-${last.id}`,tone})}>{active?'Interrupt proclamation':'Hear this proclamation'}{active?<Square size={11}/>:<Volume2 size={13}/>}</button>{last.artifactId&&<button className="council-text-action" onClick={()=>onArtifact(last.artifactId!)}>View Artifact {last.artifactId.slice(-2)}<ArrowUpRight size={12}/></button>}{last.sources?.map(link=><a key={link.url} className="council-text-action" href={link.url} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={12}/></a>)}</div>}
  </section>
- <div className="council-prompts" aria-label="Suggested questions">{questions(mode,profile).map(q=><button key={q} onClick={()=>send(q)}>{q}<ArrowUpRight size={11}/></button>)}</div>
+ <div className="council-prompts" aria-label="Suggested questions">{questions('Curious',profile).map(q=><button key={q} onClick={()=>send(q)}>{q}<ArrowUpRight size={11}/></button>)}</div>
  {turns.length>0&&<details className="council-history"><summary className="council-mono">SESSION LEDGER / {String(turns.length).padStart(2,'0')} QUESTIONS</summary><ol>{turns.map(turn=><li key={turn.id}><span>{turn.question}</span><p>{turn.answer}</p></li>)}</ol></details>}
  <div className="raven-handoff"><button className="council-text-action" onClick={()=>{setRaven(v=>!v);setCopyNotice('');}}>Dispatch a Raven — Send Session Summary<ArrowUpRight size={13}/></button>{raven&&<section className="raven-note" aria-label="Session summary"><p className="council-mono">A DRAFT FOR YOU TO COPY OR SEND</p><label htmlFor="raven-summary" className="council-sr">Copy-ready session summary</label><textarea id="raven-summary" readOnly value={summary} rows={8} onFocus={event=>event.target.select()}/><div><button className="council-text-action" onClick={copy}>Copy summary<ArrowUpRight size={12}/></button><a className="council-text-action" href={`mailto:${profile.contacts?.email||''}?subject=${encodeURIComponent(`Herald — ${profile.name} session`)}&body=${encodeURIComponent(summary)}`}>Open email draft<ArrowUpRight size={12}/></a></div><p role="status" className="council-notice">{copyNotice}</p></section>}</div>
  </div>{decree&&<DecreeSheet artifact={decree} onClose={()=>setDecreeId(null)}/>}</div>

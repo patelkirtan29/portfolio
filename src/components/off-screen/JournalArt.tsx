@@ -1,0 +1,49 @@
+import {useEffect,useId,useRef,type CSSProperties} from 'react';
+import type {HobbySlug} from '../../data/offScreenJournal';
+import './journal-art.css';
+type Props={hobby:HobbySlug;large?:boolean;movementMode?:'Walk Break'|'Running Habit';elevation?:number;paused?:boolean};
+export default function JournalArt({hobby,large=false,movementMode='Walk Break',elevation=5000,paused=false}:Props){
+ const root=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
+ const uid=useId().replace(/:/g,'');
+ const progress=Math.max(0,Math.min(1,elevation/15000));
+ useEffect(()=>{
+  const host=root.current;if(!host)return;if(paused){host.dataset.active='false';return;}
+  const surface=host.closest<HTMLElement>('[data-journal-card]')||host;
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const context=canvas.current?.getContext('2d');
+  let reduced=media.matches,visible=false,hover=false,focused=false,frame=0,previous=0,time=0,width=600,height=300,disposed=false;
+  const draw=()=>{
+   if(!context)return;
+   const ctx=context;ctx.clearRect(0,0,width,height);
+   if(hobby==='movement'){
+    const speed=movementMode==='Running Habit'?1.9:1;
+    for(let wave=0;wave<2;wave++){
+     ctx.beginPath();for(let x=0;x<=width+3;x+=3){const ratio=x/width;const envelope=Math.sin(ratio*Math.PI)*height*.21;const y=height*.49+Math.sin(ratio*Math.PI*(wave===0?4:5)+time*speed*(wave===0?1.1:-.85)+wave*1.8)*envelope+Math.sin(ratio*16-time*speed)*height*.025;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+     ctx.strokeStyle=wave===0?'#587cff':'#8cf1c7';ctx.lineWidth=wave===0?3:2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+    }
+    for(let i=0;i<32;i++){const x=((i/32+time*.014)%1)*width;ctx.fillStyle=i%3===0?'#91efc9':'#6688ed';ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(x,height*(.25+(i%7)*.08),1,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+   }else if(hobby==='kitchen'){
+    for(let i=0;i<13;i++){const phase=(time*.12+i/13)%1;const x=width*(.27+(i%5)*.11)+Math.sin(time*.7+i*2+phase*3)*18;const y=height*(.88-phase*.85);const radius=width*(.024+phase*.03);const glow=ctx.createRadialGradient(x,y,0,x,y,radius);glow.addColorStop(0,`rgba(255,191,62,${(1-phase)*.16})`);glow.addColorStop(1,'rgba(255,191,62,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();}
+   }
+  };
+  const active=()=>!disposed&&!reduced&&visible&&!document.hidden&&(large||hover||focused);
+  const tick=(now:number)=>{frame=0;if(!active())return;const dt=previous?Math.min((now-previous)/1000,.033):0;previous=now;time+=dt;draw();frame=requestAnimationFrame(tick);};
+  const sync=()=>{host.dataset.active=active()?'true':'false';if(active()&&context&&!frame){previous=0;frame=requestAnimationFrame(tick);}else if(!active()&&frame){cancelAnimationFrame(frame);frame=0;previous=0;}};
+  const resize=()=>{const box=host.getBoundingClientRect();width=Math.max(1,box.width);height=Math.max(1,box.height);if(canvas.current&&context){const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.current.width=Math.round(width*dpr);canvas.current.height=Math.round(height*dpr);context.setTransform(dpr,0,0,dpr,0,0);}draw();};
+  const pointer=(event:PointerEvent)=>{if(reduced||!visible)return;const box=surface.getBoundingClientRect();host.style.setProperty('--art-x',String(Math.max(-1,Math.min(1,(event.clientX-box.left)/box.width*2-1))));host.style.setProperty('--art-y',String(Math.max(-1,Math.min(1,(event.clientY-box.top)/box.height*2-1))));};
+  const enter=()=>{hover=true;sync();};const leave=()=>{hover=false;host.style.setProperty('--art-x','0');host.style.setProperty('--art-y','0');sync();};
+  const focus=()=>{focused=true;sync();};const blur=(event:FocusEvent)=>{if(!surface.contains(event.relatedTarget as Node|null)){focused=false;sync();}};
+  const motion=()=>{reduced=media.matches;if(reduced){time=0;host.style.setProperty('--art-x','0');host.style.setProperty('--art-y','0');draw();}sync();};
+  const observer=typeof IntersectionObserver==='undefined'?undefined:new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;sync();},{threshold:.04});
+  if(observer)observer.observe(host);else visible=true;
+  const sizeObserver=typeof ResizeObserver==='undefined'?undefined:new ResizeObserver(resize);sizeObserver?.observe(host);
+  surface.addEventListener('pointerenter',enter);surface.addEventListener('pointerleave',leave);surface.addEventListener('pointermove',pointer,{passive:true});surface.addEventListener('focusin',focus);surface.addEventListener('focusout',blur);document.addEventListener('visibilitychange',sync);media.addEventListener('change',motion);window.addEventListener('resize',resize);resize();sync();
+  return()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();sizeObserver?.disconnect();surface.removeEventListener('pointerenter',enter);surface.removeEventListener('pointerleave',leave);surface.removeEventListener('pointermove',pointer);surface.removeEventListener('focusin',focus);surface.removeEventListener('focusout',blur);document.removeEventListener('visibilitychange',sync);media.removeEventListener('change',motion);window.removeEventListener('resize',resize);};
+ },[hobby,large,movementMode,paused]);
+ return <div ref={root} className={`journal-art journal-art-${hobby}${large?' journal-art-large':''}`} aria-hidden="true" style={{'--elevation-progress':progress} as CSSProperties}>
+ {hobby==='kitchen'&&<><canvas ref={canvas}/><div className="journal-kitchen-orbit"/><div className="journal-ticket-stack"><div className="journal-ticket ticket-left"><span>THE SWEET SIDE</span><i>Indian<br/>desserts.</i><b>Made by hand ↗</b></div><div className="journal-ticket ticket-right"><span>ON THE WATCH LIST</span><i>MasterChef<br/>& Hell’s Kitchen</i><b>Food & curiosity ↗</b></div><div className="journal-ticket ticket-front"><span>THE KITCHEN PASS / 01</span><i>Italian<br/>classics.</i><svg viewBox="0 0 160 50"><path d="M13 12c24 0 16 26 42 26s14-26 40-26 14 26 41 26M13 22c24 0 16 26 42 26s14-26 40-26 14 26 41 26M13 2c24 0 16 26 42 26S69 2 95 2s14 26 41 26" fill="none" stroke="currentColor" strokeWidth="3"/></svg><b>Especially pasta ↗</b></div></div><span className="journal-art-caption">A LITTLE HEAT. A LOT OF CURIOSITY.</span></>}
+ {hobby==='cellar'&&<><div className="journal-wine-halo"/><svg className="journal-wine-svg" viewBox="0 0 600 320"><defs><linearGradient id={`${uid}-wine`} x1="0" x2="1" y2="1"><stop stopColor="#ff647a"/><stop offset=".5" stopColor="#a31946"/><stop offset="1" stopColor="#390f2c"/></linearGradient><clipPath id={`${uid}-bowl`}><path d="M240 58h120l12 80c8 65-44 83-72 83s-80-18-72-83Z"/></clipPath></defs><ellipse cx="300" cy="283" rx="80" ry="11" fill="#50102d" opacity=".13"/><g className="journal-glass"><path d="M240 58h120l12 80c8 65-44 83-72 83s-80-18-72-83Z" fill="#fff" fillOpacity=".24" stroke="#fff2df" strokeWidth="2"/><g clipPath={`url(#${uid}-bowl)`}><path className="journal-meniscus" d="M210 135Q270 114 300 132T390 133V230H210Z" fill={`url(#${uid}-wine)`}/><ellipse className="journal-meniscus" cx="300" cy="134" rx="76" ry="14" fill="#f57687" opacity=".4"/></g><path d="M300 222v54m-41 3q41-12 82 0" fill="none" stroke="#fff2df" strokeWidth="3" strokeLinecap="round"/><path d="m248 77-7 62q-5 25 8 43" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3" strokeLinecap="round"/></g><text x="67" y="91" className="journal-wine-word">NAPA</text><text x="413" y="248" className="journal-wine-word">SPAIN</text></svg><div className="journal-wine-chips"><span>Medium-bodied</span><span>Full-bodied</span></div></>}
+ {hobby==='movement'&&<><div className="journal-wave-grid"/><canvas ref={canvas}/><div className="journal-wave-label"><span>FIND A DIFFERENT RHYTHM</span><strong>{movementMode==='Running Habit'?'A new pace.':'Room to reset.'}</strong></div><div className="journal-wave-key"><span>Walk break</span><span>Running habit</span></div></>}
+ {hobby==='trails'&&<><svg className="journal-trail-svg" viewBox="0 0 600 330" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id={`${uid}-sky`} x2="0" y2="1"><stop stopColor="#123e43"/><stop offset="1" stopColor="#8bd7c4"/></linearGradient><linearGradient id={`${uid}-ridge`} x2=".7" y2="1"><stop stopColor="#35cba3"/><stop offset="1" stopColor="#087062"/></linearGradient></defs><path fill={`url(#${uid}-sky)`} d="M0 0h600v330H0z"/><g className="journal-contours" fill="none" stroke="#bef9df" strokeOpacity=".17"><path d="M-20 110Q110 15 245 69T620 49M-20 128Q105 38 245 88T620 68M-20 146Q105 57 245 107T620 87M-20 164Q105 76 245 126T620 106"/><circle cx="452" cy="72" r="25"/><circle cx="452" cy="72" r="38"/><circle cx="452" cy="72" r="52"/></g><g className="journal-ridge ridge-back"><path d="M-40 277 94 135 168 197 291 60 411 207 477 143 640 288V360H-40Z" fill="#75cdb9"/><path d="m227 132 64-72 60 74-51-24-15 23-18-12Z" fill="#e5f3e3" opacity=".86"/></g><g className="journal-ridge ridge-mid"><path d="m-50 325 122-97 78 31 123-103 141 116 78-57 153 109v46H-50Z" fill={`url(#${uid}-ridge)`}/><g fill="none" stroke="#9ef6c5" strokeOpacity=".23"><path d="m-35 313 108-69 79 30 120-102 144 119 80-60 137 92M-30 330l106-69 80 30 117-103 142 119 81-60 138 92M-24 347l102-69 80 30 115-103 140 119 81-60 138 92"/></g></g><g className="journal-ridge ridge-front"><path d="m-40 324 118-43 113 33 124-57 137 53 106-49 82 61v48H-40Z" fill="#07544d"/><path d="m148 330 71-27 29 4 67-50" stroke="#f3b296" strokeDasharray="3 6" strokeWidth="2" fill="none"/></g><g className="journal-peak"><circle cx="291" cy="60" r="7" fill="#ff957d"/><circle cx="291" cy="60" r="13" stroke="#ff957d" fill="none" opacity=".5"/><path d="M302 53h30" stroke="#ffb49b"/><text x="340" y="57" fill="#ffceba" fontSize="12" fontFamily="monospace">15,000 FT</text></g></svg><span className="journal-trails-caption">A HIGHER PERSPECTIVE <span>↗</span></span></>}
+ </div>;
+}
