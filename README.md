@@ -91,7 +91,7 @@ Source distinctions are intentional: ImmunoNet’s 0.896 macro-F1 is held-out so
 
 The header now uses archival location/education metadata and a zero-button acoustic hairline. Say “Hey” after opting into the wake listener, press `/`, type a letter, or interact with the hairline to summon the Council. The hero appears immediately; the 1.2-second Résumé Implosion runs inside the Council only.
 
-Six project exhibitions have dedicated SVG/GSAP system studies: ImmunoNet alignment, RAG socket recovery and separate AWS design, SibylKV union gather, FAERS funnel/PCA/network, GoLlama worker authentication, and Job Intelligence email/calendar/preparation flow. All are illustrative, with reduced-motion states. Editing a project’s evidence replaces its original dedicated diagram with the current stack inventory.
+Project exhibitions include dedicated system studies (Projects 01–06 now use playable Three.js chambers; card previews retain SVG/GSAP): ImmunoNet alignment, RAG socket recovery and separate AWS design, SibylKV union gather, FAERS funnel/PCA/network, GoLlama worker authentication, and Job Intelligence email/calendar/preparation flow. All are illustrative, with reduced-motion states. Editing a project’s evidence replaces its original dedicated diagram with the current stack inventory.
 
 Career chapters, project-proven skills, familiar tools, and research interests are distinct. The identity editor persists these fields. Raven summaries include questions, answers, unlocked lessons and source links.
 
@@ -110,3 +110,56 @@ Open Project 01 to enter the lazy-loaded chamber. `src/three/ThreeHost.tsx` owns
 The bottom dock controls raw/standardized targets, the keyboard/pointer GeneAttention slicer and a narrated walkthrough. The inspector supports direct selection, arrow buttons and cell numbers. Reduced motion settles positions and disables the continuous loop and automatic tour progression.
 
 All 10,000 cell coordinates and four marker-weight bars are illustrative. Paper metrics and dataset accessions are separate pinned evidence. The +0.018 comparison refers to the preprocessing bundle, not an isolated causal effect of the animation. `FIGURE_SLOTS` in `immunoModel.ts` accepts original UMAP/attention image paths with source captions; these slots intentionally remain unpopulated until original exports are provided.
+
+## Physics chambers: RAG, SibylKV and FAERS
+
+Open Projects 02, 03 or 04 from the exhibition to enter their playable studies. They share the same lazy Three.js host as ImmunoNet; Rapier WASM is downloaded only when a physics chamber is opened. The host supports asynchronous scene setup, pointer capture for dragging, a 33ms maximum simulation step, visibility pausing, reduced-motion redraws and late-initialization cleanup. Closing an exhibition releases the scene, physics world, buffers and WebGL context.
+
+- **RAG:** sever or pull a socket cable, observe the same in-flight query continue, and reconnect through Registry. The idle scrubber reaps disconnected idle sessions at ten minutes. Similarity scores and query progress are illustrative. The AWS wireframe is a separate design-phase blueprint, not a shipped backend.
+- **SibylKV:** compare physical per-request queue contention with proposed union gathering; explore the four stages, prefix overlap, prefix size and device count. GSAP Flip animates the DOM block inventory alongside Three.js Bezier paths. The stage-three Bessel shader illustrates exact LSE merging. All behavior is qualitative: no measured throughput, latency or accuracy results are supplied.
+- **FAERS:** scrub the XML-to-record pipeline, drag constellation nodes and inspect linked prototype signals. The funnel uses GPU ping-pong buffers where supported and a CPU fallback otherwise. The reported ~9% figure concerns age outliers retained in analysis, not a measured fraction of this synthetic graph. Its composite signals are PRR-inspired, not validated FDA PRR or clinical findings. The original live dashboard is offline.
+
+Each chamber includes a keyboard-accessible dock, guided text with optional browser narration, provenance and light/dark styling. These are client-side explanations of the supplied project material; they do not start Elixir services, query pgvector, execute GPU inference or process real FAERS records.
+
+## GoLlama, Job Intelligence and the closing chapters
+
+Projects 05 and 06 now open lazy Three.js chambers through the same renderer host. GoLlama visualizes PR #17’s authentication boundary with Rapier capsule ballistics, a glass impact shader and staged credential seals. Job Intelligence provides a reversible pipeline/camera timeline, manual OrbitControls, and synchronized CLI/dashboard brief cards using GSAP Flip. These are explanatory simulations; they do not issue real credentials, run inference, access Gmail or create Calendar events. Dedicated original screenshot slots remain empty until real CLI/dashboard exports are provided.
+
+The Shaligram production strip uses viewport-triggered damped springs and nearby voice proof cards. The skill table separates supplied production/course capabilities from familiarity; research interests appear as editorial prose. The Raven colophon offers five role tracks and four source-grounded proof points based on the visitor’s opened exhibits. With no exhibit visits, it suggests fit from the supplied portfolio. Copy Brief copies text without sending a message.
+
+`src/lib/heraldBus.ts` holds session-only artifact visits, simulation interactions and production-proof views. It sends no analytics, writes no persistent tracking data and resets when the profile changes. The colophon uses current profile content and preserves project evidence boundaries.
+
+**Implementation-only handoff:** The final GoLlama/Job Intelligence/closing-section revision has not been tested, built, typechecked or opened in a browser, at the user’s explicit request. No preview server was started for this work.
+
+
+## Unified visitor experience — November 30, 2026
+
+The visitor experience has no audience or role selectors. The hero uses an open, non-circular acoustic waveform, one rounded voice bar and three quiet starters: systems work, applied ML and life outside work. Space can open the Council and start push-to-talk; a voice-bar click starts an explicit microphone request. Text remains available when recognition is unsupported or denied. No microphone is enabled merely by visiting. Personal hobbies are not invented when the supplied profile has none.
+
+Chapter navigation no longer changes audience state. The Council and voice studio share one introduction and one set of prompts. The identity editor exposes the biography rather than four audience pitches; legacy saved pitch fields remain compatible but do not drive the visitor experience.
+
+The closing brief lists only artifacts inspected in the session, in visit order, with their evidence boundaries. With no inspected artifacts, it shows an invitation to explore rather than a role-ranked recommendation. Copy Brief and direct email, LinkedIn and GitHub links remain. Phone and GWU GPA are omitted.
+
+Implementation-only update: no tests, builds, typechecks or browser checks were run at the user's request.
+
+
+## Off-Screen · Personal Craft
+
+A two-by-two editorial bento now sits before the single-visitor colophon. Its four procedural mini-worlds cover cooking and food shows, Napa Valley/Spain wine with pasta, walking and a new running habit, and hiking around 5,000 ft average up to 15,000 ft peak. These are the exact personal details supplied by the owner; terrain, glass, food and motion remain illustrative. They are not added to the professional artifact dossier.
+
+The four cards use one lazy WebGL renderer, one animation clock and one shared procedural RoomEnvironment PMREM texture. The live canvas moves between tiles; inactive tiles retain their latest canvas snapshots. Hover/focus activates desktop scenes, visibility and idle handling pause them, and touch widths below 768px require an explicit Inspect 3D Scene lock. Reduced motion uses SVG stills without initializing a continuous hobby renderer. Unsupported WebGL keeps those stills and all voice/text controls available. Software GL caps DPR at 1 and uses lighter scene geometry/materials.
+
+Personal Craft answers are shared by the cards and Herald’s conversation knowledge base. Ask Herald uses the existing speech controller and visible polite readout; no unsupported tasting, fitness or named-route claims are added. Job Intelligence and the hobby pool now acquire their procedural environment through the same renderer-scoped cache utility.
+
+Implementation only: no tests, builds, typechecks, browser checks or preview servers were run for this addition, as requested.
+
+
+## Dedicated Off-Screen Journals — December 1, 2026
+
+Personal Craft now opens full journal pages at `/off-screen/kitchen`, `/off-screen/cellar`, `/off-screen/movement` and `/off-screen/trails`. The 2×2 bento uses Canvas steam/cadence and pointer-reactive SVG ticket, wine and contour artwork instead of forcing all hobbies into WebGL. Card/page morphs use native View Transitions where available and GSAP Flip otherwise; reduced motion navigates instantly. Back/forward and direct journal URLs are supported, with matching Vercel SPA rewrites. The journal is a full page, not a modal.
+
+Append real entries to `src/data/offScreenJournal.ts`: recipes, shows/videos, wines, movement logs and hikes. Layouts consume these arrays automatically. Recipes, bottles and movement logs are deliberately unpopulated until real details are supplied. The watch list and unnamed 15,000 ft highest climb use supplied facts. No recipe times, ingredients, named peaks, route distances, tasting scores or vintages are invented. Null wine scores mean unrecorded; known scores use a documented 0–5 scale. Photo slots accept real image paths/captions and show archival placeholders when missing. Optional hike elevation gain is separate from peak altitude.
+
+Kitchen pages provide ingredient/technique tabs and preparation scrubbers when a real recipe is present. Cellar pages filter bottle pairings by region/body and animate recorded structure bars. Movement pages switch cadence with optional off-by-default Web Audio. Trails pages scrub altitude and highlight recorded climbs. Header and bento Ask Herald actions share the existing speech controller and polite text readouts.
+
+Canvas effects pause/clean up for visibility, reduced motion and journal navigation. Cadence audio is explicitly enabled and disposes when hidden, out of view or unmounted. GSAP and navigation listeners are cleaned up. No tests, builds, typechecks, browsers or preview servers were run for this implementation, per request.

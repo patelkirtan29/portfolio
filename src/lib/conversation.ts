@@ -1,3 +1,5 @@
+import {personalCraftAnswer} from './personalCraft';
+import {visitorStarters} from './visitorExperience';
 import type { Artifact, Profile, EvidenceLink } from './profile';
 export type Mode = 'Recruiter' | 'Engineer' | 'Collaborator' | 'Curious';
 export type Tone = 'Measured & Regal' | 'Sharp & Technical' | 'Warm & Candid';
@@ -27,20 +29,16 @@ function matchingProject(q: string, profile: Profile): Artifact | undefined {
   return scored[0]?.score > 0 && scored[0].score > (scored[1]?.score ?? 0) ? scored[0].project : undefined;
 }
 const cadence = (text: string, tone: Tone) => tone === 'Warm & Candid' ? `Happy to. ${text}` : tone === 'Measured & Regal' ? `Certainly. ${text}` : text;
-export function proclamation(tone: Tone, focus: Focus, profile: Profile, mode: Mode = 'Curious'): string {
-  const subject = { Engineering: 'architecture and technical decisions', 'Product & Design': 'problems, interfaces and outcomes', Leadership: 'career, capabilities and delivery' }[focus];
+export function proclamation(tone: Tone, _focus: Focus, profile: Profile, _mode: Mode = 'Curious'): string {
+  const subject = 'the projects, career, research interests and questions behind the work';
   const opening = tone === 'Warm & Candid' ? `Hi, I’m ${profile.name}’s Herald.` : tone === 'Sharp & Technical' ? `Meet ${profile.name}.` : `Allow me to introduce ${profile.name}.`;
-  return `${opening} ${profile.role}. ${profile.pitches[mode]} We can explore ${subject}.${profile.isSample ? ' This is a fictional sample profile.' : ''}`;
+  return `${opening} ${profile.role}. ${profile.bio} We can explore ${subject}.${profile.isSample ? ' This is a fictional sample profile.' : ''}`;
 }
-export function questions(mode: Mode, profile: Profile): string[] {
-  const names = profile.projects.map(a => a.title);
-  if (mode === 'Engineer') return [`Walk me through ${names[0]} architecture`, `What were the trade-offs in ${names[1]}?`, `Explain ${names[2]}`];
-  if (mode === 'Recruiter') return [`What outcomes came from ${names[0]}?`, 'Tell me about your career', 'Are you open to new roles?'];
-  if (mode === 'Collaborator') return [`What problem does ${names[1]} solve?`, `Tell me about ${names[3]}`, 'What are your capabilities?'];
-  return ['What’s your story?', `Tell me about ${names[2]}`, `What did ${names[3]} teach you?`];
-}
-export function reply(question: string, mode: Mode, tone: Tone, profile: Profile, context?: ConversationContext): Answer {
+export function questions(_mode: Mode, profile: Profile): string[] {return visitorStarters(profile).map(starter=>starter.question);}
+export function reply(question: string, _mode: Mode, tone: Tone, profile: Profile, context?: ConversationContext): Answer {
   const q = normalize(question);
+  const personal=personalCraftAnswer(question,profile);
+  if(personal)return {text:cadence(personal.text,tone),context:{topic:personal.topic}};
   const direct = matchingProject(q, profile);
   const followup = /^(why|how so|tell me more|more|go on|explain further|can you expand|what about that)$/.test(q) || /\b(choice|decision|approach|trade\s*offs?|tradeoffs?|lesson|lessons|vault|notes|deeper|expand)\b/.test(q) || technical.test(q);
   const reference = q.match(/\bartifact\s*(\d+)\b/);
@@ -59,15 +57,17 @@ export function reply(question: string, mode: Mode, tone: Tone, profile: Profile
     else if (/\b(concepts?|detailed|in detail)\b/.test(q)&&artifact.concepts?.length) detail=`${artifact.architecture} Detailed concepts: ${artifact.concepts.map(section=>`${section.title}: ${section.body.split(/(?<=[.!?])\s/)[0]}`).join(' ')} Ask about any of these concepts for the full explanation.`;
     else if (/\b(accuracy|metrics?|f1|scores?|benchmarks?|results?|evaluation|speedups?|throughput|performance)\b/.test(q)) detail=`${artifact.summary} Results: ${artifact.outcomes}`;
     else if (deeper.test(q)) detail = `${artifact.architecture} Deep notes: ${artifact.lesson}`;
-    else if (isTechnical || mode === 'Engineer') detail = `${artifact.summary} Architecture: ${artifact.architecture} Stack: ${artifact.stack.join(', ')}.`;
-    else if (mode === 'Recruiter' || /\b(outcomes?|impact|results?)\b/.test(q)) detail = `${artifact.summary} Outcomes: ${artifact.outcomes}`;
-    else if (mode === 'Collaborator' || /\b(problem|design)\b/.test(q)) detail = `Problem: ${artifact.problem} ${artifact.summary} Outcomes: ${artifact.outcomes}`;
+    else if (isTechnical) detail = `${artifact.summary} Architecture: ${artifact.architecture} Stack: ${artifact.stack.join(', ')}.`;
+    else if (/\b(outcomes?|impact|results?)\b/.test(q)) detail = `${artifact.summary} Outcomes: ${artifact.outcomes}`;
+    else if (/\b(problem|design)\b/.test(q)) detail = `Problem: ${artifact.problem} ${artifact.summary} Outcomes: ${artifact.outcomes}`;
     else detail = `${artifact.summary} ${artifact.problem} Lesson: ${artifact.lesson}`;
     return { text: cadence(`${sample}${artifact.title}.${artifact.status?` ${artifact.status}.`: ""} ${detail}`, tone), context: { topic: isTechnical ? 'architecture' : 'artifact', artifactId: artifact.id }, artifactId: artifact.id, unlockId: artifact.id, sources:artifact.links?.map(link=>({...link})) };
   }
   let topic = 'unknown';
   let text = 'I don’t have that information in the saved profile. I can discuss the current projects, career, bio, capabilities or availability. Please name a project or ask about one of those topics.';
-  if (/\b(research|interests|exploring|explore next|ideas)\b/.test(q)) {
+  if (/\b(outside work|hobbies|spare time|personal life)\b/.test(q)) {
+    topic='personal';text='Personal interests outside work have not been supplied in the saved profile yet. I can share the documented background, projects and research interests without guessing about private life.';
+  } else if (/\b(research|interests|exploring|explore next|ideas)\b/.test(q)) {
     topic='research';text=`${profile.name}. Exploring next — ideas and research interests: ${profile.researchInterests?.length?profile.researchInterests.join('; '):'No research interests are supplied in this saved profile.'} These are interests, separate from completed projects.`;
   } else if (/\b(skills|capabilities|familiar|toolkit|cuda|cudnn|tensorrt)\b/.test(q)) {
     topic='skills';text=`${profile.name}. Project-proven capabilities: ${profile.capabilities.join('; ')}.${profile.familiarSkills?.length?` Also familiar with: ${profile.familiarSkills.join('; ')}. Familiarity is separate from demonstrated project experience.`:''}`;
@@ -83,7 +83,7 @@ export function reply(question: string, mode: Mode, tone: Tone, profile: Profile
   } else if (technical.test(q) || /\b(projects?|proud|build together)\b/.test(q)) {
     topic = technical.test(q) ? 'architecture' : 'artifact'; text = `Which project would you like to explore? ${profile.projects.map(a => `${a.id.replace('artifact-', 'Artifact ')}: ${a.title}`).join('; ')}.`;
   } else if (followup && context && ['bio', 'career', 'availability', 'contact', 'skills', 'research'].includes(context.topic)) {
-    return reply(context.topic, mode, tone, profile);
+    return reply(context.topic, _mode, tone, profile);
   }
   return { text: topic === 'unknown' ? text : cadence(`${profile.isSample ? 'Fictional sample profile. ' : ''}${text}`, tone), context: { topic } };
 }

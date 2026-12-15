@@ -11,7 +11,7 @@ const edited = () => {
 };
 describe('profile grounded conversation', () => {
   it('recognizes a renamed project and returns only its evidence and unlock ID', () => {
-    const a = reply('Explain Library Signal Workbench', 'Engineer', 'Sharp & Technical', edited());
+    const a = reply('Explain Library Signal Workbench architecture', 'Engineer', 'Sharp & Technical', edited());
     expect(a.artifactId).toBe('artifact-02'); expect(a.unlockId).toBe('artifact-02'); expect(a.text).toContain('Rust');
   });
   it.each(['Tell me about Artifact 02 architecture', 'Tell me about library workbench'])('recognizes identifier or meaningful title overlap: %s', q => {
@@ -33,11 +33,11 @@ describe('profile grounded conversation', () => {
     expect(reply('Are you open to new roles?', 'Recruiter', 'Warm & Candid', p).text).toContain('part-time');
     expect(reply('Tell me about your career and leadership', 'Recruiter', 'Sharp & Technical', p).text).toContain('Library Lab');
   });
-  it('changes emphasis by visitor mode using only saved project fields', () => {
+  it('changes emphasis by what the question asks, using only saved project fields', () => {
     const p = edited();
-    expect(reply('Artifact 02', 'Recruiter', 'Measured & Regal', p).text).toContain('Reduced duplicate');
-    expect(reply('Artifact 02', 'Engineer', 'Measured & Regal', p).text).toContain('SQLite');
-    expect(reply('Artifact 02', 'Collaborator', 'Measured & Regal', p).text).toContain('Catalog corrections');
+    expect(reply('Artifact 02 outcomes', 'Curious', 'Measured & Regal', p).text).toContain('Reduced duplicate');
+    expect(reply('Artifact 02 architecture', 'Curious', 'Measured & Regal', p).text).toContain('SQLite');
+    expect(reply('Artifact 02 problem', 'Curious', 'Measured & Regal', p).text).toContain('Catalog corrections');
   });
   it('admits limits for unknown input even after a project conversation', () => {
     const a = reply('What is the weather in Paris?', 'Curious', 'Warm & Candid', edited(), { topic: 'artifact', artifactId: 'artifact-02' });
@@ -58,7 +58,7 @@ describe('profile grounded conversation', () => {
   it('generates current project suggestions and profile-driven opening with focus and tone', () => {
     const p = edited(); expect(questions('Engineer', p).join(' ')).toContain('Library Signal Workbench');
     const opening = proclamation('Sharp & Technical', 'Engineering', p, 'Engineer');
-    expect(opening).toContain('Sam Lee'); expect(opening).toContain('Interfaces that respect readers');
+    expect(opening).toContain('Sam Lee'); expect(opening).toContain('Builds accessible tools for libraries');
     expect(opening).not.toBe(proclamation('Warm & Candid', 'Leadership', p));
   });
 });
