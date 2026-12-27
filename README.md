@@ -1,6 +1,6 @@
 # Herald — The Monochrome Exhibition
 
-A voice-capable editable portfolio built with React 19, TypeScript, Vite, GSAP/ScrollTrigger, Lenis, custom WebGL2 and Canvas.
+A voice-capable portfolio built with React 19, TypeScript, Vite, GSAP/ScrollTrigger, Lenis, custom WebGL2 and Canvas.
 
 ## Run
 
@@ -26,26 +26,25 @@ npm run preview
 - **Artifacts:** six numbered projects, full exhibition dialogs, real browser narration and deeper architecture notes. **Unlock via Herald** opens a project conversation; asking about a project also reveals its notes. Follow the response’s artifact link to reopen the exhibition.
 - **Ledger:** career, capabilities, outcomes, speech samples with boundary captions and an interactive wireframe sphere.
 - **Studio:** choose cadence and topic focus, then speak or type in the conversation chamber.
-- **Customize Identity:** edit the owner, bio, availability, all lens pitches, six complete artifacts, career rows and capabilities. Save updates the page and future answers; reload restores the saved profile. Conversation history and vault reveals reset when identity changes.
 
-The default profile is Kirtan Patel’s supplied portfolio, sourced from `career-ops/output/portfolio-content.md` and the detailed project documents. The six projects retain ownership, course/in-progress status and evaluation qualifiers. Email, LinkedIn and GitHub are provided; phone is not displayed. Identifiable legacy Alex Morgan sample data automatically migrates to the new portfolio; customized owner profiles are preserved. The editor is local and has no authentication. Data is stored in this browser’s `herald-profile-v2` localStorage key, with schema validation and safe fallback. Storage restrictions are reported; unsaved persistence still leaves the current session usable. Theme uses `herald-theme-v2`. Conversation and vault reveals remain session-local. Vault is a narrative reveal, not access control or private storage.
+The default profile is Kirtan Patel’s supplied portfolio, sourced from `career-ops/output/portfolio-content.md` and the detailed project documents. The six projects retain ownership, course/in-progress status and evaluation qualifiers. Email, LinkedIn and GitHub are provided; phone is not displayed. The content is fixed in `src/lib/portfolioData.ts`; edit that file to change it. Visitors cannot edit it, and copies saved in a browser by earlier versions are ignored. Theme uses `herald-theme-v2`. Conversation and vault reveals remain session-local. Vault is a narrative reveal, not access control or private storage.
 
 ## Voice and grounding
 
-The conversation engine is scripted and uses the current saved profile, stable Artifact 01–04 references and previous conversational subject. It is not a live LLM. Unknown facts are explicitly declined. Global Voice is opt-in; explicit narration/read buttons also work while automatic voice is off. One shared synthesis controller coordinates cancellation, speaking state and speech-boundary captions across the entire app. Caption granularity depends on browser boundary-event support; full scripts remain visible.
+The conversation engine is scripted and uses the built-in profile, stable Artifact 01–04 references and previous conversational subject. It is not a live LLM. Unknown facts are explicitly declined. Global Voice is opt-in; explicit narration/read buttons also work while automatic voice is off. One shared synthesis controller coordinates cancellation, speaking state and speech-boundary captions across the entire app. Caption granularity depends on browser boundary-event support; full scripts remain visible.
 
 Microphone dictation uses `SpeechRecognition`/`webkitSpeechRecognition` where supported and requires permission; the browser vendor may process audio through its own service. Text and prompt chips always work. No microphone permission is required for speech output. Speech quality depends on installed browser/OS voices. No backend, credentials or paid API is configured.
 
-Sub-400ms is a design target, not measured latency. “100% grounded” describes the scripted engine reading saved profile data; it does not assert external verification of an owner’s claims.
+Sub-400ms is a design target, not measured latency. “100% grounded” describes the scripted engine reading the built-in profile; it does not assert external verification of an owner’s claims.
 
 ## Source map
 
 - `src/App.tsx`: shared profile/persona/modal state, page sections and Lenis orchestration.
 - `src/components/Chapters.tsx`: pinned chapter timeline, wipes, parallax and jump controls.
 - `src/components/Graphics.tsx` / `graphics.css`: WebGL2, spring crest and Canvas sphere.
-- `src/components/ArtifactModal.tsx`, `IdentityEditor.tsx`, `exhibition.css`: exhibition and editable identity dialogs.
+- `src/components/ArtifactModal.tsx`, `exhibition.css`: exhibition dialog.
 - `src/components/ConversationDrawer.tsx` / `drawer.css`: transcript, microphone, evidence and vault events.
-- `src/lib/profile.ts`: seeded content, bounded schema validation and storage.
+- `src/lib/profile.ts`: seeded content, and bounded schema validation.
 - `src/lib/conversation.ts`: deterministic current-profile answers, references and follow-ups.
 - `src/lib/useSpeech.ts`, `speechController.ts`: shared browser playback and stale-event protection.
 - `docs/superpowers/`: design, plan, integration contracts and verification ledger.
@@ -54,7 +53,7 @@ Display typography loads Cormorant Garamond 600/700, DM Sans and DM Mono from Go
 
 ## Verification
 
-The test suite covers profile/schema/storage failures, project renaming and contextual artifact unlocks, current owner facts, unknown queries, speech cancellation, chapter wipe boundaries and WebGL context fallback. TypeScript and production build pass. Browser checks cover artifact → conversation → revealed notes, identity edits surviving reload and reaching chat, auto-voice handoff, desktop/mobile widths, modal Escape/focus and scroll restoration. Microphone hardware/permissions and OS reduced-motion settings require user testing; reduced-motion code paths are implemented and reviewed.
+The test suite covers profile schema failures, project renaming and contextual artifact unlocks, current owner facts, unknown queries, speech cancellation, chapter wipe boundaries and WebGL context fallback. TypeScript and production build pass. Browser checks cover artifact → conversation → revealed notes, auto-voice handoff, desktop/mobile widths, modal Escape/focus and scroll restoration. Microphone hardware/permissions and OS reduced-motion settings require user testing; reduced-motion code paths are implemented and reviewed.
 
 ## Dependency audit
 
@@ -93,14 +92,14 @@ The header now uses archival location/education metadata and a zero-button acous
 
 Project exhibitions include dedicated system studies (Projects 01–06 now use playable Three.js chambers; card previews retain SVG/GSAP): ImmunoNet alignment, RAG socket recovery and separate AWS design, SibylKV union gather, FAERS funnel/PCA/network, GoLlama worker authentication, and Job Intelligence email/calendar/preparation flow. All are illustrative, with reduced-motion states. Editing a project’s evidence replaces its original dedicated diagram with the current stack inventory.
 
-Career chapters, project-proven skills, familiar tools, and research interests are distinct. The identity editor persists these fields. Raven summaries include questions, answers, unlocked lessons and source links.
+Career chapters, project-proven skills, familiar tools, and research interests are distinct. Raven summaries include questions, answers, unlocked lessons and source links.
 
-Verification resumed at the user’s request: automated suite and production build pass; browser checks cover all six exhibits, replay controls, Council keyboard entry, theme/lens changes, editor fields and a 390px layout. Live microphone recognition still requires a human voice/permission check. No universal frame-rate measurement is claimed.
+Verification resumed at the user’s request: automated suite and production build pass; browser checks cover all six exhibits, replay controls, Council keyboard entry, theme/lens changes and a 390px layout. Live microphone recognition still requires a human voice/permission check. No universal frame-rate measurement is claimed.
 
 
 ## Detailed project concepts
 
-Each project includes source-grounded concept notes in the exhibition and architecture decree, with an in-page index and individual concept narration. All 25 sections can be edited in Customize Identity and persist with the profile. Herald answers specific concept follow-ups using the current saved explanation. The project copy removes team/lead claims; Shaligram experience is preserved verbatim.
+Each project includes source-grounded concept notes in the exhibition and architecture decree, with an in-page index and individual concept narration. Herald answers specific concept follow-ups using the current explanation. The project copy removes team/lead claims; Shaligram experience is preserved verbatim.
 
 
 ## ImmunoNet playable Three.js chamber
@@ -127,7 +126,7 @@ Projects 05 and 06 now open lazy Three.js chambers through the same renderer hos
 
 The Shaligram production strip uses viewport-triggered damped springs and nearby voice proof cards. The skill table separates supplied production/course capabilities from familiarity; research interests appear as editorial prose. The Raven colophon offers five role tracks and four source-grounded proof points based on the visitor’s opened exhibits. With no exhibit visits, it suggests fit from the supplied portfolio. Copy Brief copies text without sending a message.
 
-`src/lib/heraldBus.ts` holds session-only artifact visits, simulation interactions and production-proof views. It sends no analytics, writes no persistent tracking data and resets when the profile changes. The colophon uses current profile content and preserves project evidence boundaries.
+`src/lib/heraldBus.ts` holds session-only artifact visits, simulation interactions and production-proof views. It sends no analytics, writes no persistent tracking data. The colophon uses current profile content and preserves project evidence boundaries.
 
 **Implementation-only handoff:** The final GoLlama/Job Intelligence/closing-section revision has not been tested, built, typechecked or opened in a browser, at the user’s explicit request. No preview server was started for this work.
 
@@ -136,7 +135,7 @@ The Shaligram production strip uses viewport-triggered damped springs and nearby
 
 The visitor experience has no audience or role selectors. The hero uses an open, non-circular acoustic waveform, one rounded voice bar and three quiet starters: systems work, applied ML and life outside work. Space can open the Council and start push-to-talk; a voice-bar click starts an explicit microphone request. Text remains available when recognition is unsupported or denied. No microphone is enabled merely by visiting. Personal hobbies are not invented when the supplied profile has none.
 
-Chapter navigation no longer changes audience state. The Council and voice studio share one introduction and one set of prompts. The identity editor exposes the biography rather than four audience pitches; legacy saved pitch fields remain compatible but do not drive the visitor experience.
+Chapter navigation no longer changes audience state. The Council and voice studio share one introduction and one set of prompts.
 
 The closing brief lists only artifacts inspected in the session, in visit order, with their evidence boundaries. With no inspected artifacts, it shows an invitation to explore rather than a role-ranked recommendation. Copy Brief and direct email, LinkedIn and GitHub links remain. Phone and GWU GPA are omitted.
 

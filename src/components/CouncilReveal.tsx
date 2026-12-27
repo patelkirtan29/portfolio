@@ -29,7 +29,7 @@ export default function CouncilReveal({ startedAt, originY, metrics = [...reveal
       const origin = Math.max(0, Math.min(height, originY));
       context.clearRect(0, 0, width, height);
 
-      // Beat 1a — the hairline unfurls downward into the obsidian chamber.
+      // Beat 1a: the hairline unfurls downward into the obsidian chamber.
       const down = easeOut(elapsed / 380);
       const up = easeOut((elapsed - 240) / 280);
       const top = origin * (1 - up);
@@ -46,14 +46,14 @@ export default function CouncilReveal({ startedAt, originY, metrics = [...reveal
       context.save();
       context.beginPath(); context.rect(0, top, width, bottom - top); context.clip();
 
-      // Beat 1b — cold telemetry ticks, then collapses inward behind the slice.
+      // Beat 1b: cold telemetry ticks, then collapses inward behind the slice.
       const front = width * easeInOut((elapsed - REVEAL_TIMING.slice) / (REVEAL_TIMING.assemble - REVEAL_TIMING.slice - 40));
       if (elapsed < REVEAL_TIMING.assemble + 80) {
-        const columnWidth = width < 650 ? 155 : 200;
+        const columnWidth = width < 650 ? 310 : 340;
         const columns = Math.ceil(width / columnWidth) + 1;
         const rows = Math.ceil(height / 22) + 1;
         const tick = Math.floor(elapsed / 70);
-        context.font = `${width < 650 ? 9 : 10.5}px "DM Mono", ui-monospace, monospace`;
+        context.font = `${width < 650 ? 11 : 12}px "DM Mono", monospace`;
         context.textBaseline = 'middle';
         context.fillStyle = '#f5f5f5';
         for (let column = 0; column < columns; column += 1) {

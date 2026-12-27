@@ -129,7 +129,7 @@ export function MovementJournal() {
           <div className="mt-entry-copy"><p className="mt-eyebrow">{log.mode}</p><h4>{log.routeTitle || 'An outing, ready for a name'}</h4><p className="mt-metric">{log.distanceOrDuration || 'Distance / duration not recorded'}</p><p>{log.reflection || 'A reflection has not been recorded yet.'}</p></div>
         </article>) : <>
           <article className="mt-entry mt-empty-entry"><PhotoFrame label={walking ? 'A photograph from a future walk' : 'A photograph from a future run'} aspect={1} /><div className="mt-entry-copy"><p className="mt-eyebrow">AN OPEN PAGE</p><h4>{walking ? 'The next walk belongs here.' : 'Room for the next run.'}</h4><p>A route, a moment, a thought on the way back. No outings have been recorded in this journal yet.</p></div></article>
-          <article className="mt-entry mt-entry-prompt"><span className="mt-prompt-mark" aria-hidden="true">↗</span><p className="mt-eyebrow">A NOTE TO COME BACK TO</p><h4>{walking ? 'What caught your eye along the way?' : 'What made you want to head out again?'}</h4><p>Future entries can hold a route title, distance or duration, a reflection, and a photograph.</p></article>
+          <article className="mt-entry mt-entry-prompt"><p className="mt-eyebrow">A NOTE TO COME BACK TO</p><h4>{walking ? 'What caught your eye along the way?' : 'What made you want to head out again?'}</h4><p>Future entries can hold a route title, distance or duration, a reflection, and a photograph.</p></article>
         </>}
       </div>
     </section>

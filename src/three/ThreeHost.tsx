@@ -58,5 +58,5 @@ export default function ThreeHost<S extends BaseChamberState>({factory,state,lab
   return()=>{disposed=true;stop();requestRender.current=()=>{};release();};
  },[factory,attempt,label]);
  useEffect(()=>{requestRender.current();},[state]);
- return <div className="three-host" ref={root} data-render-state={status} style={{position:'absolute',inset:0,overflow:'hidden'}}>{status==='loading'&&<span role="status" style={{position:'absolute',left:24,bottom:24}}>Preparing the chamber…</span>}{status==='static'&&<div className="three-host-fallback" style={{position:'absolute',inset:0,zIndex:1}}>{fallback||<p>Explore the project through the keyboard controls below.</p>}<button type="button" className="three-retry" onClick={()=>setAttempt(value=>value+1)}>Retry 3D ↗</button></div>}</div>;
+ return <div className="three-host" ref={root} data-render-state={status} style={{position:'absolute',inset:0,overflow:'hidden'}}>{status==='loading'&&<span role="status" style={{position:'absolute',left:24,bottom:24}}>Preparing the chamber…</span>}{status==='static'&&<div className="three-host-fallback" style={{position:'absolute',inset:0,zIndex:1}}>{fallback||<p>Explore the project through the keyboard controls below.</p>}<button type="button" className="three-retry" onClick={()=>setAttempt(value=>value+1)}>Retry 3D</button></div>}</div>;
 }

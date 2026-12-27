@@ -1,16 +1,11 @@
 import type { Mode } from './conversation';
 import {portfolioProfile} from './portfolioData';
-import {interactivePortfolioProfile} from './interactivePortfolio';
-import {previousPortfolioProfile} from './previousPortfolio';
-import {canonical,isUntouchedLegacySample,legacySampleProfile} from './legacyProfile';
 export type EvidenceLink = {label:string;url:string};
 export type ProjectConcept = {title:string;body:string};
 export type Artifact = { id: string; title: string; year: string; category: string; metric: string; summary: string; problem: string; architecture: string; outcomes: string; stack: string[]; lesson: string; links?:EvidenceLink[];status?:string;concepts?:ProjectConcept[] };
 export type CareerEntry = { id: string; role: string; company: string; years: string; outcome: string };
 export type Profile = { version: 1; name: string; role: string; location: string; availability: string; bio: string; pitches: Record<Mode, string>; capabilities: string[]; heroSubtitle?: string; familiarSkills?: string[]; researchInterests?: string[]; projects: Artifact[]; career: CareerEntry[]; isSample: boolean;contacts?:{email?:string;linkedin?:string;github?:string} };
-type ProfileStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export const defaultProfile: Profile = portfolioProfile;
-const key = 'herald-profile-v2';
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const string = (v: unknown, max = 10000): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 const httpsUrl=(v:unknown):v is string=>{if(!string(v,2048))return false;try{const u=new URL(v);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}};
@@ -42,7 +37,6 @@ export function validateProfile(value: unknown): Profile | null {
     if (!record(item) || !['id', 'role', 'company', 'years', 'outcome'].every(field => string(item[field], field === 'outcome' ? 10000 : 1000)) || careerIds.has(item.id as string)) return null;
     careerIds.add(item.id as string);
   }
-  // Copy only the schema: storage never introduces arbitrary object properties.
   return {
     version: 1, name: value.name as string, role: value.role as string, location: value.location as string, availability: value.availability as string, bio: value.bio as string,
     isSample: value.isSample, pitches: Object.fromEntries(['Recruiter', 'Engineer', 'Collaborator', 'Curious'].map(mode => [mode, (value.pitches as Record<string, string>)[mode]])) as Profile['pitches'],
@@ -54,47 +48,4 @@ export function validateProfile(value: unknown): Profile | null {
     projects: value.projects.map(item => ({...Object.fromEntries(['id', 'title', 'year', 'category', 'metric', 'summary', 'problem', 'architecture', 'outcomes', 'lesson', 'stack'].map(field => [field, field === 'stack' ? [...item.stack] : item[field]])),...(item.concepts!==undefined?{concepts:item.concepts.map((concept:ProjectConcept)=>({title:concept.title,body:concept.body}))}:{}),...(item.status?{status:item.status}:{}),...(item.links?{links:item.links.map((link:EvidenceLink)=>({label:link.label,url:link.url}))}:{})}) as Artifact),
     career: value.career.map(item => ({ id: item.id, role: item.role, company: item.company, years: item.years, outcome: item.outcome })),
   };
-}
-function browserStorage(): ProfileStorage | null {
-  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
-}
-export function loadProfile(storage: ProfileStorage | null = browserStorage()): { profile: Profile; notice?: string } {
-  const fallback = () => validateProfile(defaultProfile)!;
-  try {
-    if (!storage) return { profile: fallback(), notice: 'Browser storage is unavailable. Changes will last for this session only.' };
-    const raw = storage.getItem(key);
-    if (raw === null) return { profile: fallback() };
-    const profile = raw.length <= 300000 ? validateProfile(JSON.parse(raw)) : null;
-    if (profile) {
-      const legacy=isUntouchedLegacySample(profile)||canonical(profile)===canonical(previousPortfolioProfile)||canonical(profile)===canonical(interactivePortfolioProfile);
-      if(legacy){const updated=fallback();try{storage.setItem(key,JSON.stringify(updated));}catch{}return{profile:updated};}
-      return { profile };
-    }
-  } catch { /* Corrupt JSON or blocked storage must not prevent startup. */ }
-  return { profile: fallback(), notice: 'Saved identity could not be loaded. Showing the current portfolio.' };
-}
-export function persistProfile(profile: Profile, storage: ProfileStorage | null = browserStorage()): { ok: boolean; message: string } {
-  const valid = validateProfile(profile);
-  if (!valid) return { ok: false, message: 'Check all identity fields and the distinct artifact IDs. Text and list lengths are limited.' };
-  try {
-    const raw = JSON.stringify(valid);
-    if (raw.length > 300000) return { ok: false, message: 'This identity exceeds the storage size limit.' };
-    if (storage) { storage.setItem(key, raw); return { ok: true, message: 'Identity saved in this browser.' }; }
-  } catch { /* Storage quota and privacy restrictions are recoverable. */ }
-  return { ok: false, message: 'Browser storage is unavailable. Your identity remains active for this session.' };
-}
-
-/** Detect retired sample projects without discarding customized records automatically. */
-export function hasLegacyDemoProjects(profile:Profile):boolean{
- return profile.projects.length===4&&legacySampleProfile.projects.every(seed=>profile.projects.some(project=>project.id===seed.id&&project.title===seed.title&&project.summary===seed.summary));
-}
-/** Explicit recovery preserves the previous saved record before replacing it. */
-export function restorePublishedProfile(storage:ProfileStorage|null=browserStorage()):{profile?:Profile;message:string}{
- const profile=validateProfile(defaultProfile)!;
- try{
-  if(storage){const raw=storage.getItem(key);if(raw){let current:unknown;try{current=JSON.parse(raw);}catch{current=null;}if(canonical(current)!==canonical(profile))storage.setItem('herald-profile-backup-before-refresh',raw);}
-   storage.setItem(key,JSON.stringify(profile));
-  }
-  return{profile,message:storage?'Latest Kirtan portfolio loaded. The previous saved identity was backed up.':'Latest portfolio loaded for this session; browser storage is unavailable.'};
- }catch{return{message:'Could not back up the saved identity, so it was left unchanged. Allow browser storage and try again.'};}
 }

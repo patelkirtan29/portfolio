@@ -6,7 +6,7 @@ export const portfolioProfile: Profile = {
   name: 'Kirtan Patel',
   role: 'Production software engineer building ML systems',
   location: 'Arlington, VA',
-  heroSubtitle: 'Kirtan Patel — Production software engineer building ML systems, from distributed RAG and sparse LLM inference to single-cell biology.',
+  heroSubtitle: 'Kirtan Patel is a production software engineer building ML systems, from distributed RAG and sparse LLM inference to single-cell biology.',
   availability: 'May 2027 new graduate · Seeking AI/ML Engineering, ML Systems, Forward Deployed / Solutions Engineering, Applied Science and Software Engineering roles.',
   isSample: false,
   contacts: {

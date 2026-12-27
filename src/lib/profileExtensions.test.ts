@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {defaultProfile, loadProfile, persistProfile, validateProfile} from './profile';
+import {defaultProfile, validateProfile} from './profile';
 import {storyChapters} from '../components/Chapters';
 
 describe('optional profile evidence lists', () => {
@@ -8,15 +8,11 @@ describe('optional profile evidence lists', () => {
     delete profile.familiarSkills; delete profile.researchInterests; delete profile.heroSubtitle;
     expect(validateProfile(profile)).toEqual(profile);
   });
-  it('clones and persists separate familiar skills and research interests', () => {
+  it('clones separate familiar skills and research interests', () => {
     const input = {...structuredClone(defaultProfile), familiarSkills: ['CUDA'], researchInterests: ['Thermal ML idea']};
     const valid = validateProfile(input)!;
     input.familiarSkills[0] = 'Changed';
     expect(valid.familiarSkills).toEqual(['CUDA']);
-    let raw: string | null = null;
-    const storage = {getItem: () => raw, setItem: (_key: string, value: string) => {raw = value;}};
-    expect(persistProfile(valid, storage).ok).toBe(true);
-    expect(loadProfile(storage).profile).toEqual(valid);
     expect(validateProfile({...valid, familiarSkills: [], researchInterests: []})).not.toBeNull();
   });
   it.each(['familiarSkills', 'researchInterests'] as const)('rejects malformed %s lists', field => {

@@ -1,4 +1,4 @@
-export const revealMetrics=['6s → 0.9s','1,000+ ORDERS / DAY','0.896 HELD-OUT F1','385,288 SAFETY REPORTS'] as const;
+export const revealMetrics=['6s to 0.9s','1,000+ ORDERS / DAY','0.896 HELD-OUT F1','385,288 SAFETY REPORTS'] as const;
 /** Timeline for the Résumé Implosion that plays each time Herald is called. */
 export const REVEAL_TIMING={slice:300,assemble:600,settle:1200} as const;
 export const revealQuote='Why read the numbers when you can ask the Herald?';

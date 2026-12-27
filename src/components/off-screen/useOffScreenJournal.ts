@@ -44,6 +44,6 @@ export function useOffScreenJournal(options:Options){
  const open=useCallback((slug:HobbySlug,source:HTMLElement)=>navigate(slug,source),[navigate]);
  const back=useCallback(()=>{if(current.current&&history.state?.heraldJournal===current.current&&history.length>1)history.back();else navigate(null);},[navigate]);
  useEffect(()=>{alive.current=true;const prior=history.scrollRestoration;history.scrollRestoration='manual';const pop=()=>navigate(parse(window.location.pathname),undefined,false);window.addEventListener('popstate',pop);return()=>{alive.current=false;generation.current++;window.removeEventListener('popstate',pop);history.scrollRestoration=prior;tween.current?.kill();native.current?.skipTransition();};},[navigate]);
- useEffect(()=>{const title=journal?`${hobbyInfo[journal].title} — Off-Screen · Herald`:'Herald — Your story, spoken.';document.title=title;},[journal]);
+ useEffect(()=>{const title=journal?`${hobbyInfo[journal].title} · Off-Screen · Herald`:'Herald: Your story, spoken.';document.title=title;},[journal]);
  return {journal,open,back};
 }

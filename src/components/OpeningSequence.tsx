@@ -141,6 +141,6 @@ export default function OpeningSequence() {
     <canvas ref={canvas} aria-hidden="true" />
     <span className="herald-opening-index" aria-hidden="true">HERALD / AN ILLUSTRATIVE LEDGER</span>
     <p className="herald-opening-quote">Why read the numbers when you can ask the Herald?</p>
-    <button className="herald-opening-skip" type="button" aria-label="Skip opening">Skip opening <span aria-hidden="true">↗</span></button>
+    <button className="herald-opening-skip" type="button" aria-label="Skip opening">Skip opening</button>
   </div>;
 }
