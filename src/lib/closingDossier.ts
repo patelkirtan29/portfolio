@@ -18,7 +18,7 @@ export function composeDossier(profile:Profile,telemetry:HeraldTelemetry){
  const bullets=projects.map(project=>{
   const record=details(project);
   const activity=telemetry.inspectedSimulations[project.id]?.length?' Interactive chamber controls explored.':'';
-  return publicCopy(`${project.title} — ${record.evidence}${activity} ${record.boundary}`);
+  return publicCopy(`${project.title}: ${record.evidence}${activity} ${record.boundary}`);
  });
  return {bullets,projects:projects.map(project=>({id:project.id,title:publicCopy(project.title),links:project.links||[]}))};
 }

@@ -6,14 +6,14 @@ export function buildSessionSummary(profile: Profile, questions: string[], unloc
   const unlocked = new Set(unlockedIds);
   const lessons = profile.projects.filter(project => unlocked.has(project.id));
   return [
-    `COUNCIL DISPATCH — ${profile.name}`,
+    `COUNCIL DISPATCH: ${profile.name}`,
     profile.isSample ? 'Fictional sample profile.' : '',
     '', 'PROJECT INDEX',
     ...profile.projects.map((project, index) => `${String(index + 1).padStart(2, '0')} · ${project.title}`),
     '', 'QUESTIONS',
     ...(recorded.length ? recorded.map((question, index) => `${index + 1}. ${question}${answers[index]?.trim()?`\nHerald: ${answers[index].trim()}`:''}`) : ['No questions recorded.']),
     '', 'UNLOCKED PROJECT LESSONS',
-    ...(lessons.length ? lessons.map(project => `${project.title}${project.status?` — ${project.status}`:''}\n${project.lesson}${project.links?.length?`\n${project.links.map(link=>`${link.label}: ${link.url}`).join('\n')}`:''}`) : ['No project lessons unlocked.']),
+    ...(lessons.length ? lessons.map(project => `${project.title}${project.status?` · ${project.status}`:''}\n${project.lesson}${project.links?.length?`\n${project.links.map(link=>`${link.label}: ${link.url}`).join('\n')}`:''}`) : ['No project lessons unlocked.']),
   ].join('\n');
 }
 

@@ -64,15 +64,15 @@ export function reply(question: string, _mode: Mode, tone: Tone, profile: Profil
     return { text: cadence(`${sample}${artifact.title}.${artifact.status?` ${artifact.status}.`: ""} ${detail}`, tone), context: { topic: isTechnical ? 'architecture' : 'artifact', artifactId: artifact.id }, artifactId: artifact.id, unlockId: artifact.id, sources:artifact.links?.map(link=>({...link})) };
   }
   let topic = 'unknown';
-  let text = 'I don’t have that information in the saved profile. I can discuss the current projects, career, bio, capabilities or availability. Please name a project or ask about one of those topics.';
+  let text = 'I don’t have that information in this portfolio. I can discuss the current projects, career, bio, capabilities or availability. Please name a project or ask about one of those topics.';
   if (/\b(outside work|hobbies|spare time|personal life)\b/.test(q)) {
-    topic='personal';text='Personal interests outside work have not been supplied in the saved profile yet. I can share the documented background, projects and research interests without guessing about private life.';
+    topic='personal';text='Personal interests outside work have not been supplied in this portfolio yet. I can share the documented background, projects and research interests without guessing about private life.';
   } else if (/\b(research|interests|exploring|explore next|ideas)\b/.test(q)) {
-    topic='research';text=`${profile.name}. Exploring next — ideas and research interests: ${profile.researchInterests?.length?profile.researchInterests.join('; '):'No research interests are supplied in this saved profile.'} These are interests, separate from completed projects.`;
+    topic='research';text=`${profile.name}. Exploring next: ideas and research interests: ${profile.researchInterests?.length?profile.researchInterests.join('; '):'No research interests are supplied in this portfolio.'} These are interests, separate from completed projects.`;
   } else if (/\b(skills|capabilities|familiar|toolkit|cuda|cudnn|tensorrt)\b/.test(q)) {
     topic='skills';text=`${profile.name}. Project-proven capabilities: ${profile.capabilities.join('; ')}.${profile.familiarSkills?.length?` Also familiar with: ${profile.familiarSkills.join('; ')}. Familiarity is separate from demonstrated project experience.`:''}`;
   } else if (/\b(contact|email|linkedin|github|reach)\b/.test(q)) {
-    topic='contact';const c=profile.contacts;const supplied=[c?.email&&`Email: ${c.email}`,c?.linkedin&&`LinkedIn: ${c.linkedin}`,c?.github&&`GitHub: ${c.github}`].filter(Boolean);text=`${profile.name}. ${supplied.length?supplied.join(' · '):'I don’t have contact details in this saved profile.'}`;
+    topic='contact';const c=profile.contacts;const supplied=[c?.email&&`Email: ${c.email}`,c?.linkedin&&`LinkedIn: ${c.linkedin}`,c?.github&&`GitHub: ${c.github}`].filter(Boolean);text=`${profile.name}. ${supplied.length?supplied.join(' · '):'I don’t have contact details in this portfolio.'}`;
   } else if (/\b(available|availability|roles?|hiring|salary|open to)\b/.test(q)) {
     topic = 'availability'; text = `${profile.name}. ${profile.availability} Location: ${profile.location}.`;
     if (/\b(salary|contact)\b/.test(q)) text += ' I don’t have additional salary or contact details beyond this saved availability.';
