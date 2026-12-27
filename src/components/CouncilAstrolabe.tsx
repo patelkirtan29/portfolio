@@ -62,8 +62,9 @@ export default function CouncilAstrolabe({ speaking, artifactId, projects, assem
         context.lineTo(cx + Math.cos(angle) * (r - length), cy + Math.sin(angle) * (r - length)); context.stroke();
         if (major) {
           context.save(); context.translate(cx + Math.cos(angle) * radius * 1.20, cy + Math.sin(angle) * radius * 1.20);
-          context.fillStyle = 'rgba(224,224,224,.43)'; context.font = '8px ui-monospace, monospace'; context.textAlign = 'center'; context.textBaseline = 'middle';
-          context.fillText(degree === 0 ? '0° / 360°' : `${degree}°`, 0, 0); context.restore();
+          context.fillStyle = 'rgba(224,224,224,.43)'; context.font = '10px "DM Mono", monospace'; context.textAlign = 'center'; context.textBaseline = 'middle';
+          // The caption sits where 180° would print.
+          if (degree !== 180) context.fillText(degree === 0 ? '0° / 360°' : `${degree}°`, 0, 0); context.restore();
         }
       }
       // Three independently inclined great circles make a turning wire gyroscope.
@@ -90,7 +91,7 @@ export default function CouncilAstrolabe({ speaking, artifactId, projects, assem
         }
         context.fillStyle = '#090909'; context.beginPath(); context.arc(x, y, 12, 0, tau); context.fill();
         stroke(index === active ? .95 : .35); context.beginPath(); context.arc(x, y, 12, 0, tau); context.stroke();
-        context.fillStyle = index === active ? '#fafafa' : 'rgba(229,229,229,.65)'; context.font = '9px ui-monospace, monospace'; context.textAlign = 'center'; context.textBaseline = 'middle';
+        context.fillStyle = index === active ? '#fafafa' : 'rgba(229,229,229,.65)'; context.font = '11px "DM Mono", monospace'; context.textAlign = 'center'; context.textBaseline = 'middle';
         context.fillText(project.id.replace('artifact-',''), x, y + .5);
       });
       if (live.current.speaking) {

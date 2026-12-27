@@ -31,6 +31,6 @@ export default function DecreeSheet({ artifact, onClose }: { artifact: Artifact;
       </tbody></table>
       <p>{artifact.outcomes}</p>
     </section>
-    <ProjectConcepts artifact={artifact}/><div className="decree-source-links">{artifact.links?.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div><footer className="council-decree__footer">From the current project record <span aria-hidden="true">✳</span></footer>
+    <ProjectConcepts artifact={artifact}/><div className="decree-source-links">{artifact.links?.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label}</a>)}</div><footer className="council-decree__footer">From the current project record <span aria-hidden="true">✳</span></footer>
   </aside>;
 }

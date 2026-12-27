@@ -126,7 +126,7 @@ export const createHikingScene: CraftFactory = (renderer, environment, software)
       const beacon = new THREE.Mesh(beaconGeometry, beaconMaterial);
       beacon.position.copy(point);beacon.position.y += .5;beacons.add(beacon);
       const canvas=document.createElement('canvas');canvas.width=512;canvas.height=100;const context=canvas.getContext('2d');
-      if(context){context.fillStyle='rgba(9,9,11,.7)';context.fillRect(0,0,512,100);context.fillStyle=fraction===1?'#FFE4E6':'#CFFAFE';context.font='42px monospace';context.textAlign='center';context.fillText(fraction===1?'15,000 ft peak':'5,000 ft avg',256,65);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);const labelMaterial=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});materials.push(labelMaterial);const label=new THREE.Sprite(labelMaterial);label.position.copy(point);label.position.y+=1.2;label.scale.set(3.5,.68,1);beacons.add(label);}
+      if(context){context.fillStyle='rgba(9,9,11,.7)';context.fillRect(0,0,512,100);context.fillStyle=fraction===1?'#FFE4E6':'#CFFAFE';context.font='42px "DM Mono",monospace';context.textAlign='center';context.fillText(fraction===1?'15,000 ft peak':'5,000 ft avg',256,65);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);const labelMaterial=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});materials.push(labelMaterial);const label=new THREE.Sprite(labelMaterial);label.position.copy(point);label.position.y+=1.2;label.scale.set(3.5,.68,1);beacons.add(label);}
     }
     scene.add(beacons);
     const mistCount = software ? 75 : 240;

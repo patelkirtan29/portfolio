@@ -115,7 +115,7 @@ export function createImmunoEngine(renderer: THREE.WebGLRenderer): ChamberScene 
   const anchorUniforms={cellPositions:{value:positions[active]?.texture??idleSampler},anchorUV:{value:new THREE.Vector2((index%TEXTURE_SIZE+.5)/TEXTURE_SIZE,(Math.floor(index/TEXTURE_SIZE)+.5)/TEXTURE_SIZE)},anchorPosition:{value:new THREE.Vector3().fromArray(cloud.raw,index*3)},gpu:{value:mode==='instanced-spring'?0:1},slice:{value:0},offset:{value:new THREE.Vector2()}};
   const mat=own(new THREE.ShaderMaterial({vertexShader:haloVertex,fragmentShader:haloFragment,transparent:true,depthTest:false,depthWrite:false,uniforms:{...anchorUniforms,color:{value:new THREE.Color(markerColors[i])}}}));
   const mesh=new THREE.Mesh(haloGeometry,mat);mesh.frustumCulled=false;mesh.renderOrder=5;scene.add(mesh);
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=64;const ctx=canvas.getContext('2d');if(ctx){ctx.font='600 36px monospace';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(markerGenes[i],10,32);}
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=64;const ctx=canvas.getContext('2d');if(ctx){ctx.font='600 36px "DM Mono",monospace';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(markerGenes[i],10,32);}
   const label=own(new THREE.CanvasTexture(canvas));
   const labelMaterial=own(new THREE.ShaderMaterial({vertexShader:haloVertex,fragmentShader:labelFragment,transparent:true,depthTest:false,depthWrite:false,uniforms:{...anchorUniforms,offset:{value:new THREE.Vector2(.48,.19)},label:{value:label},dark:{value:0}}}));
   const labelMesh=new THREE.Mesh(labelGeometry,labelMaterial);labelMesh.frustumCulled=false;labelMesh.renderOrder=6;scene.add(labelMesh);

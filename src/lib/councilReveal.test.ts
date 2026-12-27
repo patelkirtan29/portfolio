@@ -11,4 +11,4 @@ describe('Council summon reveal',()=>{
  it('never welcomes over the visitor speaking, dictating, typing or asking',()=>{const base={enabled:true,supported:true,asked:false,draft:'',holding:false,listening:false};expect(shouldWelcome(base)).toBe(true);expect(shouldWelcome({...base,holding:true})).toBe(false);expect(shouldWelcome({...base,listening:true})).toBe(false);expect(shouldWelcome({...base,draft:'a'})).toBe(false);expect(shouldWelcome({...base,asked:true})).toBe(false);expect(shouldWelcome({...base,enabled:false})).toBe(false);});
 });
 
-it('uses the supplied portfolio metrics in the résumé implosion',()=>{expect(revealMetrics).toEqual(['6s → 0.9s','1,000+ ORDERS / DAY','0.896 HELD-OUT F1','385,288 SAFETY REPORTS']);});
+it('uses the supplied portfolio metrics in the résumé implosion',()=>{expect(revealMetrics).toEqual(['6s to 0.9s','1,000+ ORDERS / DAY','0.896 HELD-OUT F1','385,288 SAFETY REPORTS']);});
